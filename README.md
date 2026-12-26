@@ -1,49 +1,55 @@
 # ModelPulse Catalog
 
-Feed JSON público y actualizado automáticamente con rankings de modelos de IA en tres categorías: **inteligencia**, **gratuitos** y **relación precio/calidad**.
+Feed JSON publicly and automatically updated with AI model rankings in three categories: **intelligence**, **free** and **price/value ratio**.
 
-Se genera cada **6 horas** mediante **GitHub Actions** y se publica en **GitHub Pages**, sin servidores propios ni API keys obligatorias.
+Generated every **6 hours** via **GitHub Actions** and published to **GitHub Pages**, without own servers or mandatory API keys.
 
-## Endpoint público
+## Public Endpoint
 
 ```text
 https://luiselei.github.io/modelpulse-catalog/catalog.json
 ```
 
-## Contenido de `catalog.json`
+## Content of `catalog.json`
 
-Cada ejecución produce un archivo JSON con los 3 rankings (hasta 25 modelos por grupo):
+Each run produces a JSON file with the 3 rankings (up to 25 models per group):
 
-| Grupo | Criterio |
+| Group | Criterion |
 | --- | --- |
-| `intelligence` | Ordenado por índice de inteligencia (`Artificial Analysis Intelligence Index`, con fallback a `Design Arena ELO` normalizado de 0 a 100). |
-| `free` | Modelos con salida de texto y precio `$0` en entrada y salida, ordenados por inteligencia y ventana de contexto. |
-| `value` | Modelos de pago con calidad conocida, ordenados por `calidad ÷ (3 × entrada + 1 × salida)` en USD por millón de tokens. |
+| `intelligence` | Sorted by intelligence index (`Artificial Analysis Intelligence Index`, with fallback to normalized `Design Arena ELO` from 0 to 100). |
+| `free` | Text output models with $0 price for input and output, sorted by intelligence and context window. |
+| `value` | Paid models with known quality, sorted by `quality ÷ (3 × input + 1 × output)` in USD per million tokens. |
 
-Además incluye metadatos de actualización (`generatedAt`, `source.modelCount`, `source.providers`, `methodologyText`).
+Also includes update metadata (`generatedAt`, `source.modelCount`, `source.providers`, `methodologyText`).
 
-## Fuentes de datos
+## Data Sources
 
-- **[OpenRouter Models API](https://openrouter.ai/api/v1/models)** *(activa por defecto, sin clave)*: catálogo público, precios, ventanas de contexto y benchmarks embebidos.
-- **Groq** *(opcional)*: si el repositorio define el secret `GROQ_API_KEY`, también se incluyen sus modelos gratuitos.
+- **[OpenRouter Models API](https://openrouter.ai/api/v1/models)** *(active by default, no key required)*: public catalog, prices, context windows and embedded benchmarks.
+- **Groq** *(optional)*: if the repository defines the secret `GROQ_API_KEY`, its free models are also included.
 
-Se excluyen variantes `:batch` y `:tee`, routers automáticos (`~*`), modelos con cobro por solicitud (`pricing.request > 0`) y modelos sin salida de texto.
+Excludes `:batch` and `:tee` variants, automatic routers (`~*`), models with per-request charges (`pricing.request > 0`) and models without text output.
 
-## Estructura
+## Structure
 
 ```text
 .
-├── .github/workflows/update-catalog.yml   # Pipeline automático (cada 6h) → GitHub Pages
-├── scripts/build-catalog.mjs              # Script Node.js sin dependencias externas
+├── .github/workflows/update-catalog.yml   # Automatic pipeline (every 6h) → GitHub Pages
+├── scripts/build-catalog.mjs              # Node.js script with no external dependencies
 └── README.md
 ```
 
-## Uso local
+## Local Usage
 
-Requiere Node.js 18+:
+Requires Node.js 18+:
 
 ```bash
 node scripts/build-catalog.mjs
 ```
 
-Genera `public/catalog.json`.
+Generates `public/catalog.json`.
+
+## Fork / Self-Deploy
+
+1. Fork this repository (or create a public repo with these files).
+2. Go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
+3. Go to **Actions → Update ModelPulse Catalog** and click **Run workflow** to publish your first `catalog.json`.
